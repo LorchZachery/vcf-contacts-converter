@@ -1,0 +1,29 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Apple Inc.//iPhone OS 18.2//EN
+N:Appleseed;Johnny;;;
+FN:Johnny Appleseed
+ORG:Orchard Co.;Sales
+TITLE:Owner
+item1.TEL;type=pref:+1 (555) 123-4567
+item1.X-ABLabel:_$!<Mobile>!$_
+TEL;type=HOME;type=VOICE:555-987-6543
+EMAIL;type=INTERNET;type=HOME;type=pref:johnny@example.com
+item2.ADR;type=HOME;type=pref:;;12 Main St\nApt 4;Springfield;IL;62701;USA
+item2.X-ABADR:us
+BDAY:1985-03-07
+NOTE:Met at the market\, likes apples.
+URL;type=HOME:https://example.com
+X-SOCIALPROFILE;type=twitter:https://twitter.com/johnny
+PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4n
+ ICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2Q==
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Müller;Zoë;;Dr.;
+FN:Dr. Zoë Müller
+TEL;type=CELL:+49 151 2345678
+EMAIL;type=INTERNET;type=WORK:zoe.mueller@example.de
+NOTE:A very long note that goes past seventy-five characters so that it has to be f
+ olded onto a second line.
+END:VCARD

@@ -1,0 +1,18 @@
+{
+  "name": "vcf-contacts-converter",
+  "owner": {
+    "name": "Lorch Labs LLC",
+    "url": "https://lorchlabs.com"
+  },
+  "metadata": {
+    "description": "VCF contacts converter skill: CSV to VCF, Excel to VCF, VCF to CSV, Google and Outlook CSV, merge duplicate contacts, split and fix contact files."
+  },
+  "plugins": [
+    {
+      "name": "vcf-contacts-converter",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Convert and clean contact files with tested scripts: CSV and Excel to VCF, VCF to CSV, Google and Outlook CSV, merge duplicate contacts, split VCF files, fix garbled accents and phone numbers."
+    }
+  ]
+}
