@@ -1,11 +1,11 @@
 ---
 name: vcf-contacts-converter
-description: Contact file converter and cleaner that runs tested scripts on real contact files instead of retyping them. Converts CSV to VCF and VCF to CSV, Excel to VCF (xlsx), Google Contacts CSV, Outlook CSV and vCard 2.1, 3.0 and 4.0 from iPhone, iCloud, Android and Outlook. Merges duplicate contacts across files, combines several contact files into one, splits a big VCF into smaller files or one file per contact, fixes garbled accents and old vCard 2.1 files that import badly, and formats phone numbers with country codes. Use when someone wants to convert CSV to VCF, convert Excel to VCF, VCF to Excel or VCF to CSV, import contacts to iPhone from CSV, Excel or VCF, import contacts from a spreadsheet into Android or Google Contacts, export iPhone contacts to Excel, merge duplicate contacts, clean up contacts, open or edit a VCF file, split a VCF file, or asks why contacts imported wrong. Every run reports contacts in and out and anything a format can't hold.
+description: "Contact file converter and cleaner that runs tested scripts on real contact files instead of retyping them. Use it when someone has a spreadsheet or Excel sheet of names and phone numbers (a club, team, class or member list) and asks how to get them into their phone contacts, or wants to convert CSV to VCF, Excel to VCF (xlsx), VCF to Excel or VCF to CSV, import contacts to iPhone, Android or Google Contacts from CSV, Excel or VCF, export iPhone contacts to Excel, merge duplicate contacts, clean up contacts, open or edit a VCF file, split a VCF file, or asks why contacts imported wrong. Handles Google Contacts CSV, Outlook CSV and vCard 2.1, 3.0 and 4.0 from iPhone, iCloud, Android and Outlook. Merges duplicates across files, combines contact files, splits a big VCF into smaller files or one per contact, fixes garbled accents and old vCard 2.1 files, and formats phone numbers with country codes. Every run reports contacts in and out and anything a format can't hold."
 license: MIT
 compatibility: Python 3.9+ standard library. Works offline; no account, no upload.
 metadata:
   author: Lorch Labs LLC
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # VCF Contacts Converter
