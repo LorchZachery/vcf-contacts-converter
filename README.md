@@ -6,19 +6,27 @@ A chat assistant can't reliably retype hundreds of contacts, and pasting your ad
 
 Works with **Claude Code, Claude.ai, ChatGPT, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI** and any agent that supports the open [Agent Skills](https://agentskills.io) format. The scripts are plain Python 3.9+ with no dependencies, and work offline.
 
+**Guide and FAQ:** [lorchlabs.com/skills/vcf-contacts-converter](https://lorchlabs.com/skills/vcf-contacts-converter)
+
 ## Questions it answers
 
 ### How do I convert CSV to VCF? How do I convert Excel to VCF?
 `convert.py contacts.csv -o contacts.vcf` (or `contacts.xlsx`). It recognizes Google Contacts CSV, Outlook CSV and ordinary spreadsheets with columns like Name, First Name, Last Name, Phone, Mobile, Email, Company, Address and Birthday, in English and several other languages, with comma, semicolon or tab separators and with or without a header row. Excel files are read directly, including phone numbers Excel stored as numbers (`1.5551234567E10`) and birthdays stored as dates. It lists which column became which field; anything it doesn't recognize goes into the contact's notes instead of disappearing, and `--map "Cell #=phone:cell"` fixes a column it guessed wrong.
 
-### How do I import contacts from a CSV into my iPhone?
-The iPhone can't read CSV. Convert it to a vCard (`.vcf`), send that to your phone and tap it: iOS offers **Add All Contacts**. The output is vCard 3.0 in UTF-8, which iPhone, iCloud, Mac Contacts, Google Contacts, Android and Outlook all import.
+### How do I import contacts to iPhone from CSV or Excel?
+The iPhone can't read CSV or Excel. Convert the file to a vCard (`.vcf`), send that to your phone and tap it: iOS offers **Add All Contacts**. The output is vCard 3.0 in UTF-8, which iPhone, iCloud, Mac Contacts, Google Contacts, Android and Outlook all import.
+
+### How do I import contacts to iPhone from VCF?
+Tap the `.vcf` in Mail, Messages or Files and choose **Add All Contacts**, or import it at iCloud.com > Contacts. If names come in garbled or only one contact imports, the file is an old Android vCard 2.1 or one card per file: `convert.py old.vcf -o clean.vcf` rewrites it as one clean vCard 3.0 file. Coming from Android or Google, export a vCard from contacts.google.com first.
 
 ### How do I convert VCF to CSV or Excel? How do I export iPhone contacts to Excel?
 Export your contacts as a .vcf (iPhone: Contacts > Lists > hold All Contacts > Export; or iCloud.com), then `convert.py contacts.vcf -o contacts.csv`. You get one row per contact with numbered phone, email and address columns, saved as UTF-8 so Excel shows accents correctly. Want to import into Google or Outlook instead? `--to google` or `--to outlook` writes their exact CSV layout.
 
 ### How do I merge duplicate contacts?
 `dedupe.py contacts.vcf --dry-run` lists every group of duplicates: contacts that share a phone number (compared on digits, so `+1 (555) 123-4567` and `555.123.4567` match) or an email. Then `dedupe.py contacts.vcf -o clean.vcf` merges them: every phone, email, address, website and note is kept, and where two copies disagree (two companies, two birthdays) the other value is saved in the notes and shown in the report. Contacts that share only a name are listed but never merged unless you ask.
+
+### What does merge duplicate contacts mean?
+Merging turns several entries for the same person into one contact that keeps every phone, email, address and note. Google Contacts on Android (**Merge & fix**) and the iPhone's duplicates card only see one account; this skill merges across files and shows every group before it changes anything.
 
 ### How do I combine several contact files into one?
 `dedupe.py old-phone.vcf gmail.csv work.xlsx -o all-contacts.vcf` reads them all, merges the people who appear in more than one, and writes one file.
@@ -32,7 +40,7 @@ Old Android phones export vCard 2.1 with "quoted-printable" text (`Jos=C3=A9`) t
 ### How do I add country codes to phone numbers?
 `convert.py contacts.vcf --phone-format e164 --country-code 1 -o fixed.vcf` turns `(555) 123-4567` into `+15551234567`, which matches best across phones, WhatsApp and Signal. Numbers it can't convert safely are left as they were and listed.
 
-A **VCF converter**, **VCF file editor** and **contact cleanup tool** your AI assistant can run.
+A free **CSV to VCF converter**, **VCF file editor** and **contact cleanup tool** your AI assistant can run, with no upload.
 
 ## Example output
 

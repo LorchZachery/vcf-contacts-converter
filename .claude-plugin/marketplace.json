@@ -11,7 +11,7 @@
     {
       "name": "vcf-contacts-converter",
       "source": "./",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Convert and clean contact files with tested scripts: CSV and Excel to VCF, VCF to CSV, Google and Outlook CSV, merge duplicate contacts, split VCF files, fix garbled accents and phone numbers."
     }
   ]

@@ -1,6 +1,6 @@
 {
   "name": "vcf-contacts-converter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Contact file converter and cleaner: convert CSV to VCF, Excel to VCF, VCF to CSV and Excel, Google and Outlook CSV, vCard 2.1/3.0/4.0. Merge duplicate contacts, combine and split contact files, fix garbled accents and add country codes. Tested Python scripts report every change.",
   "author": {
     "name": "Lorch Labs LLC",
@@ -16,13 +16,16 @@
     "vcf to excel",
     "vcf converter",
     "merge duplicate contacts",
-    "import contacts from csv to iphone",
+    "import contacts to iphone",
+    "import contacts to iphone from csv",
+    "import contacts to iphone from vcf",
     "export iphone contacts to excel",
     "google contacts csv",
     "outlook contacts csv",
     "split vcf file",
     "vcf file editor",
     "clean up contacts",
-    "vcard"
+    "vcard",
+    "csv to vcf free"
   ]
 }
