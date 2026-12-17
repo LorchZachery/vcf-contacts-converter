@@ -90,7 +90,7 @@ def main():
     if possible:
         issues.append(f"{len(possible)} more group(s) share only a name (not merged unless you ask: --match name).")
     if len(files) > 1:
-        fixes.append("`python3 scripts/dedupe.py " + " ".join(shlex.quote(f) for f in args.files) + " -o {shlex.quote(os.path.join(os.path.dirname(args.files[0]), 'all-contacts.vcf'))}` combines the files and merges duplicates")
+        fixes.append("`python3 scripts/dedupe.py " + " ".join(shlex.quote(f) for f in args.files) + f" -o {shlex.quote(os.path.join(os.path.dirname(args.files[0]), 'all-contacts.vcf'))}` combines the files and merges duplicates")
 
     samples = []
     for c in all_contacts[:args.samples]:

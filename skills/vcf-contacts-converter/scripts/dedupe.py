@@ -145,9 +145,7 @@ def merge_group(cs):
             m["note"] = (m["note"] + "\n" if m["note"] else "") + c["note"]
         if c["photo"] and not m["photo"]:
             m["photo"] = c["photo"]
-        for x in c["extra"]:
-            if x not in m["extra"] and not x.upper().startswith("UID"):
-                m["extra"].append(x)
+        ck.merge_extra(m["extra"], c["extra"])
         other_name = ck.display_name(c)
         if other_name and name_key(c) and name_key(c) != name_key(m):
             conflicts.append(f"Name: kept '{ck.display_name(m)}', also called '{other_name}'")

@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--overwrite-input", action="store_true", help="Allow -o to be one of the inputs")
     ap.add_argument("--json", action="store_true", help="JSON output")
     args = ap.parse_args()
+    if args.split is not None and args.split < 1:
+        ap.error("--split needs a number of contacts of 1 or more")
 
     contacts, warnings, reps = [], [], []
     for f in args.files:
@@ -154,7 +156,7 @@ def main():
             for c in contacts:
                 for x in c["extra"]:
                     kinds.add(re.match(r"(?:[A-Za-z0-9-]+\.)?([A-Za-z0-9-]+)", x).group(1).upper())
-            kinds.discard("UID")
+            kinds -= {"UID", "X-ABLABEL"}
             if kinds:
                 warnings.append(f"{dropped_extra} contact(s) had fields CSV has no column for, left out: "
                                 + ", ".join(sorted(kinds)[:12]) + ". Keep a .vcf copy if you need them.")
