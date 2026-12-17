@@ -154,7 +154,7 @@ def main():
             for c in contacts:
                 for x in c["extra"]:
                     kinds.add(re.match(r"(?:[A-Za-z0-9-]+\.)?([A-Za-z0-9-]+)", x).group(1).upper())
-            kinds.discard("UID")
+            kinds -= {"UID", "X-ABLABEL"}
             if kinds:
                 warnings.append(f"{dropped_extra} contact(s) had fields CSV has no column for, left out: "
                                 + ", ".join(sorted(kinds)[:12]) + ". Keep a .vcf copy if you need them.")

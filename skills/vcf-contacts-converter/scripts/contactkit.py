@@ -320,7 +320,7 @@ def parse_vcards(text, source="", warnings=None):
                 cur["extra"].append(line)
             continue
         if name == "X-ABLABEL" and group:
-            grouplabels[group.lower()] = _apple_label(value)
+            grouplabels[group.lower()] = (_apple_label(value), line)
             continue
         types = _types(params)
         if name == "FN":
@@ -393,8 +393,11 @@ def parse_vcards(text, source="", warnings=None):
 
 
 def _finish(c, grouplabels, pending_group, contacts):
+    for g, (label, line) in grouplabels.items():
+        if g not in pending_group:  # labels an unmodeled line (X-ABDATE, X-ABRELATEDNAMES...): keep it with it
+            c["extra"].append(line)
     for g, items in pending_group.items():
-        label = grouplabels.get(g)
+        label = (grouplabels.get(g) or ("",))[0]
         if not label:
             continue
         t = LABEL_MAP.get(label.lower(), label)
@@ -463,6 +466,40 @@ def _type_param(types, version):
     return ";TYPE=" + ",".join(x.upper() for x in clean)
 
 
+GROUP_RE = re.compile(r"^([A-Za-z0-9-]+)\.(.*)$", re.S)
+
+
+def _by_group(lines):
+    plain, groups = [], {}
+    for x in lines:
+        m = GROUP_RE.match(x)
+        if m:
+            groups.setdefault(m.group(1).lower(), []).append(m.group(2))
+        else:
+            plain.append(x)
+    return plain, groups
+
+
+def merge_extra(dst, src):
+    """Add another contact's raw lines to dst, skipping copies. A grouped set (item2.X-ABDATE and its
+    item2.X-ABLabel) moves as one under a group name dst doesn't use, so it keeps its own label."""
+    _, groups = _by_group(dst)
+    have = {tuple(sorted(v)) for v in groups.values()}
+    plain, sgroups = _by_group(src)
+    for x in plain:
+        if x not in dst and not x.upper().startswith("UID"):
+            dst.append(x)
+    for body in sgroups.values():
+        if tuple(sorted(body)) in have:
+            continue
+        have.add(tuple(sorted(body)))
+        n = 1
+        while f"merged{n}" in groups:
+            n += 1
+        groups[f"merged{n}"] = body
+        dst += [f"merged{n}.{b}" for b in body]
+
+
 def write_vcard(c, version="3.0", include_photo=True):
     c = fill_names(dict(c))
     lines = ["BEGIN:VCARD", f"VERSION:{version}"]
@@ -511,9 +548,17 @@ def write_vcard(c, version="3.0", include_photo=True):
         lines.append("CATEGORIES:" + ",".join(_escape(x) for x in c["categories"]))
     if c["note"]:
         lines.append("NOTE:" + _escape(c["note"]))
+    regroup = {}  # raw grouped lines get item numbers after the ones above, so labels never cross
     for x in c["extra"]:
-        if not re.match(r"(?i)^(?:[a-z0-9-]+\.)?(VERSION|BEGIN|END)[;:]", x):
-            lines.append(x)
+        if re.match(r"(?i)^(?:[a-z0-9-]+\.)?(VERSION|BEGIN|END)[;:]", x):
+            continue
+        m = GROUP_RE.match(x)
+        if m:
+            if m.group(1).lower() not in regroup:
+                item[0] += 1
+                regroup[m.group(1).lower()] = f"item{item[0]}"
+            x = regroup[m.group(1).lower()] + "." + m.group(2)
+        lines.append(x)
     if include_photo and c["photo"]:
         val = c["photo"]["value"]
         pp = _split_params(c["photo"]["params"])
