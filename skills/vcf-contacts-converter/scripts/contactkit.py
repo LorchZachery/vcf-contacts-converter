@@ -309,6 +309,9 @@ def parse_vcards(text, source="", warnings=None):
                 value = quopri.decodestring(value.encode("latin-1", "replace")).decode(charset, "replace")
             except LookupError:
                 value = quopri.decodestring(value.encode("latin-1", "replace")).decode("utf-8", "replace")
+            # Lines kept as-is are written into vCard 3.0, which has no quoted-printable: store them decoded.
+            kept = re.sub(r";(?:ENCODING=[^;]*|CHARSET=[^;]*|QUOTED-PRINTABLE)(?=;|$)", "", m.group("params"), flags=re.I)
+            line = (f"{group}." if group else "") + m.group("name") + kept + ":" + re.sub(r"\r?\n", r"\\n", value)
         if name == "VERSION":
             version = value.strip()
             continue

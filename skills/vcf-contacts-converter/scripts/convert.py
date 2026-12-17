@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--overwrite-input", action="store_true", help="Allow -o to be one of the inputs")
     ap.add_argument("--json", action="store_true", help="JSON output")
     args = ap.parse_args()
+    if args.split is not None and args.split < 1:
+        ap.error("--split needs a number of contacts of 1 or more")
 
     contacts, warnings, reps = [], [], []
     for f in args.files:
