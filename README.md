@@ -8,6 +8,14 @@ Works with **Claude Code, Claude.ai, ChatGPT, OpenAI Codex, Cursor, GitHub Copil
 
 **Guide and FAQ:** [lorchlabs.com/skills/vcf-contacts-converter](https://lorchlabs.com/skills/vcf-contacts-converter)
 
+**Quick install** for Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and other agents:
+
+```bash
+npx skills add LorchZachery/vcf-contacts-converter
+```
+
+The Claude Code plugin, Claude.ai and ChatGPT steps are under [Install](#install).
+
 ## Questions it answers
 
 ### How do I convert CSV to VCF? How do I convert Excel to VCF?
@@ -62,20 +70,20 @@ A free **CSV to VCF converter**, **VCF file editor** and **contact cleanup tool*
 
 ## Install
 
-### Claude Code
-
-```text
-/plugin marketplace add LorchZachery/vcf-contacts-converter
-/plugin install vcf-contacts-converter@vcf-contacts-converter
-```
-
-### Codex, Cursor, GitHub Copilot, Gemini CLI and other agents
+### Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and other agents
 
 ```bash
 npx skills add LorchZachery/vcf-contacts-converter
 ```
 
 This uses the open-source [`skills`](https://github.com/vercel-labs/skills) installer (needs Node.js) and asks which agents to install for.
+
+### Claude Code plugin
+
+```text
+/plugin marketplace add LorchZachery/vcf-contacts-converter
+/plugin install vcf-contacts-converter@vcf-contacts-converter
+```
 
 ### Claude.ai and the Claude desktop app
 
