@@ -17,7 +17,7 @@ import unicodedata
 import zipfile
 from xml.etree import ElementTree as ET
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 class ContactError(Exception):
@@ -77,7 +77,7 @@ def fill_names(c):
     if not c["fn"].strip():
         c["fn"] = display_name(c)
     if not any(n.values()) and c["fn"] and c["fn"] not in (c["org"],) and "@" not in c["fn"] \
-            and not re.fullmatch(r"[\d\s+().-]+", c["fn"]):
+            and not re.fullmatch(r"[\d\s+().-]+", c["fn"]) and not looks_phone(c["fn"]):
         split_name(c["fn"], n)
         if "," in c["fn"]:
             c["fn"] = " ".join(x for x in (n["prefix"], n["given"], n["additional"], n["family"], n["suffix"]) if x)
@@ -261,7 +261,7 @@ def _logical_lines(text):
 LABEL_MAP = {
     "mobile": "cell", "cell": "cell", "iphone": "cell", "main": "main", "home": "home", "work": "work",
     "other": "other", "home fax": "fax", "work fax": "fax", "fax": "fax", "pager": "pager",
-    "school": "other", "homepage": "home", "personal": "home", "business": "work", "office": "work",
+    "homepage": "home", "personal": "home", "business": "work", "office": "work",
 }
 
 
@@ -660,7 +660,9 @@ def looks_phone(v):
 
 
 def looks_email(v):
-    return bool(EMAIL_RE.match((v or "").strip()))
+    """One email address, or several split by commas, semicolons, spaces or slashes."""
+    parts = [x for x in re.split(r"[;,|/\s]+", v or "") if x]
+    return bool(parts) and all(EMAIL_RE.match(x) for x in parts)
 
 
 def detect_table_kind(headers):
@@ -673,8 +675,17 @@ def detect_table_kind(headers):
     return "generic"
 
 
-def _excel_number(v):
-    """Excel stores phone numbers as numbers: '1.5551234567E10' -> '15551234567'."""
+def lost_digits(v):
+    """True for '5.55201E+09': Excel rounded the number when it saved the CSV, so the last digits are gone."""
+    m = re.fullmatch(r"-?\d(?:[.,](\d+))?[eE]\+?(\d+)", (v or "").strip())
+    return bool(m) and len((m.group(1) or "").rstrip("0")) < int(m.group(2)) and 6 <= int(m.group(2)) <= 15
+
+
+def _excel_number(v, exact=False):
+    """Excel stores phone numbers as numbers: '1.5551234567E10' -> '15551234567'. A CSV number that Excel already
+    rounded is left as it is; exact=True (.xlsx cells, which keep every digit) expands it anyway."""
+    if not exact and lost_digits(v):
+        return v
     if re.fullmatch(r"-?\d+(\.\d+)?[eE][+-]?\d+", v) or re.fullmatch(r"\d+\.0+", v):
         try:
             f = float(v)
@@ -745,6 +756,8 @@ def table_to_contacts(headers, rows, source="", mapping=None, unmapped="note", w
             plan.append(("map", f.strip().lower(), t.strip().lower() or None))
             continue
         plan.append(_plan_column(kind, h))
+    if kind == "generic":
+        _plan_qualified_names(headers, plan)
     # Content-based guess for columns we couldn't map by name
     for i, p in enumerate(plan):
         if p is not None or not hs[i] and not rows:
@@ -753,15 +766,16 @@ def table_to_contacts(headers, rows, source="", mapping=None, unmapped="note", w
         if not vals:
             continue
         if sum(looks_email(v) for v in vals) >= 0.8 * len(vals):
-            plan[i] = ("map", "email", "")
-        elif sum(looks_phone(_excel_number(v)) for v in vals) >= 0.8 * len(vals) and \
+            plan[i] = ("map", "email", _whose(headers[i]))
+        elif sum(looks_phone(_excel_number(v)) or lost_digits(v) for v in vals) >= 0.8 * len(vals) and \
                 not hs[i].startswith(("zip", "postal", "id")) and hs[i] not in ("id", "no", "nr"):
-            plan[i] = ("map", "phone", "")
+            plan[i] = ("map", "phone", _whose(headers[i]))
     mapped = [(headers[i], p) for i, p in enumerate(plan) if p is not None]
     unm = [headers[i] for i, p in enumerate(plan) if p is None and headers[i].strip()]
     info["mapped"] = [f"{h} -> {_plan_label(p)}" for h, p in mapped]
     info["unmapped"] = unm
     contacts = []
+    lost = 0
     for rn, row in enumerate(rows, 2 if headers else 1):
         if not any(c.strip() for c in row):
             continue
@@ -798,10 +812,58 @@ def table_to_contacts(headers, rows, source="", mapping=None, unmapped="note", w
         if extras and unmapped == "note":
             add = "\n".join(f"{k}: {v}" for k, v in extras)
             c["note"] = (c["note"] + "\n" + add).strip() if c["note"] else add
+        good = [p for p in c["phones"] if not lost_digits(p["value"])]
+        if len(good) < len(c["phones"]):
+            lost += 1
+            bad = "\n".join("Phone damaged by Excel: " + p["value"] for p in c["phones"] if lost_digits(p["value"]))
+            c["note"] = (c["note"] + "\n" + bad).strip()
+            c["phones"] = good
         if is_empty(c) and not c["phones"] and not c["emails"]:
             continue
         contacts.append(c)
+    if lost:
+        warnings.append(f"{lost} contacts have a phone number that Excel shortened when it saved the CSV (like "
+                        "5.55201E+09). The missing digits are not in this file, so the number was put in the contact's "
+                        "note, not its phone field. Use the original .xlsx, or format the column as Text or Number "
+                        "with no decimals and save the CSV again.")
     return contacts
+
+
+PERSON_WORDS = {"player", "student", "child", "camper", "athlete", "participant", "attendee", "volunteer", "teacher",
+                "staff", "coach", "patient", "tenant", "donor", "owner", "parent", "guardian", "primary", "contact",
+                "customer", "client", "employee", "member", "guest", "user", "registrant", "applicant", "candidate"}
+NAME_COLUMN = re.compile(r"(.+?)[\s_:-]+(first|given|last|middle|full|family)?[\s_-]*(name|surname)$", re.I)
+
+
+HEADER_WORDS = re.compile(r"\b(name|surname|e-?mail|phone|cell|mobile|address|birthday|notes)\s*$", re.I)
+
+
+def _whose(header):
+    """The qualifier of a 'Parent Email' or 'Emergency Contact Phone' column, kept as the label. '' if there is none."""
+    m = re.fullmatch(r"\s*([A-Za-z][A-Za-z' ]{2,30}?)['’]?s?[\s_-]+(?:e-?mail|phone|cell|mobile|telephone)"
+                     r"(?:[\s_-]+(?:address|number|no\.?|#))?\s*", header or "", re.I)
+    q = m.group(1).strip().title() if m else ""
+    return "" if q.lower() in ("the", "your", "primary", "best", "preferred", "contact", "phone") else q
+
+
+def _plan_qualified_names(headers, plan):
+    """'Player First Name' / 'Player Last Name' columns, when the sheet has no plain name columns. If several people
+    have columns (player, parent), the first one is the contact and the others stay unrecognized (kept in notes)."""
+    if any(p and p[0] == "map" and p[1] in ("fn", "given", "family") for p in plan):
+        return
+    who = None
+    for i, h in enumerate(headers):
+        m = NAME_COLUMN.fullmatch((h or "").strip())
+        if plan[i] is not None or not m:
+            continue
+        person, part = m.group(1).strip().lower(), (m.group(2) or "").lower()
+        if not part and person.split()[-1].split("'")[0].rstrip("s") not in PERSON_WORDS and m.group(3).lower() == "name":
+            continue  # "School Name", "Team name"
+        if who is None:
+            who = person
+        if person == who:
+            plan[i] = ("map", {"first": "given", "given": "given", "middle": "additional", "last": "family",
+                               "family": "family"}.get(part, "family" if m.group(3).lower() == "surname" else "fn"), None)
 
 
 def _plan_label(p):
@@ -991,7 +1053,8 @@ def has_header(rows):
     first = rows[0]
     if any(looks_email(v) or looks_phone(_excel_number(v)) for v in first):
         return False
-    known = sum(1 for v in first if _norm_header(v) in GENERIC or _plan_column(detect_table_kind(first), _norm_header(v)))
+    known = sum(1 for v in first if _norm_header(v) in GENERIC or _whose(v) or HEADER_WORDS.search(v) or
+                _plan_column(detect_table_kind(first), _norm_header(v)))
     return known >= 1 or len(rows) == 1
 
 
@@ -1039,6 +1102,11 @@ def read_xlsx_rows(path, sheet=None):
                            "open it in Excel, Numbers or Google Sheets and save as .xlsx or .csv.")
     with z:
         names = set(z.namelist())
+        if "xl/workbook.xml" not in names:
+            inside = [n for n in names if n.lower().endswith((".vcf", ".csv", ".xlsx"))]
+            raise ContactError(f"{path} is a zip but not an Excel workbook. " + (
+                "Unzip it first; the contact files inside are: " + ", ".join(sorted(inside)[:5]) if inside else
+                "Numbers and .ods files aren't supported: export the sheet as .xlsx or .csv."))
         shared = []
         if "xl/sharedStrings.xml" in names:
             root = ET.fromstring(z.read("xl/sharedStrings.xml"))
@@ -1081,7 +1149,7 @@ def read_xlsx_rows(path, sheet=None):
                 else:
                     v = cell.find("m:v", NS)
                     val = v.text if v is not None and v.text else ""
-                    val = _excel_number(val)
+                    val = _excel_number(val, exact=True)
                 cur[idx] = val
             if cur:
                 width = max(cur) + 1

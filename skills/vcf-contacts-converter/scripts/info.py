@@ -42,7 +42,7 @@ def summarize(path, args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("files", nargs="+", help=".vcf, .csv or .xlsx files")
+    ap.add_argument("files", nargs="*", help=".vcf, .csv or .xlsx files")
     ap.add_argument("--map", action="append", metavar="COLUMN=FIELD",
                     help='Map a spreadsheet column, e.g. --map "Cell #=phone:cell" (repeatable)')
     ap.add_argument("--sheet", help="Worksheet name in an .xlsx (default: the first)")
@@ -51,6 +51,9 @@ def main():
     ap.add_argument("--samples", type=int, default=5, help="How many example contacts to list (default 5)")
     ap.add_argument("--json", action="store_true", help="JSON output")
     args = ap.parse_args()
+    if not args.files:
+        import find_files
+        return find_files.main(["--json"] if args.json else [])
 
     files, all_contacts = [], []
     for p in args.files:
@@ -132,4 +135,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, which can't print emoji
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     ck.run(main)
