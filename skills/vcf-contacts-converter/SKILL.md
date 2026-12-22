@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.9+ standard library. Works offline; no account, no upload.
 metadata:
   author: Lorch Labs LLC
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 
 # VCF Contacts Converter
@@ -23,7 +23,9 @@ Convert, merge and clean contact files (.vcf, .csv, .xlsx) with deterministic sc
 
 ## Running the scripts
 
-Scripts are in `scripts/` next to this file and need only Python 3.9+. Paths are relative to this skill's folder, for example `python3 scripts/info.py ~/Downloads/contacts.vcf`. Every script has `--help`, prints a markdown report by default and JSON with `--json`. Exit code 0 is success; 1 is bad input or arguments (the message says why).
+Scripts are in `scripts/` next to this file and need only Python 3.9+. Paths are relative to this skill's folder, for example `python3 scripts/info.py ~/Downloads/contacts.vcf`. Every script has `--help`, prints a markdown report by default and JSON with `--json`. Exit code 0 is success; 1 is bad input or arguments (the message says why). On Windows, use `py` (or `python`) if `python3` isn't found.
+
+**The user didn't say where the file is?** Don't ask for a path. Run `info.py` with no file (or `find_files.py`, with a folder to look in another place): it lists the likely files in Downloads, Desktop and Documents, newest first, with the next command. Name the one you are about to use, so the user can say if it's the wrong one. It reads only file names and the names inside zips.
 
 Input format is detected from the content: vCard 2.1, 3.0, 4.0 (also UTF-16 and cut-off files), Google CSV, Outlook CSV, any spreadsheet CSV (comma, semicolon or tab; header row or not) and Excel `.xlsx`. Old `.xls` and Numbers files must be saved as .xlsx or .csv first.
 
